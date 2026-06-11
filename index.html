@@ -1,21 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nasha's Daily Summary</title>
+  <title>Daily Summary Overlay</title>
   <link rel="icon" type="image/png" href="assets/heart.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
+  <!-- Windows Native-style Frameless Draggable Header -->
+  <div class="overlay-header">
+    <span class="drag-title">❀ Daily Typewriter</span>
+    <div class="window-controls">
+      <button id="minimizeBtn" class="win-btn minimize" title="Minimize">&#9472;</button>
+      <button id="settingsBtn" class="win-btn settings" title="Connections Panel">⚙</button>
+      <button id="closeBtn" class="win-btn close" title="Close">&#10005;</button>
+    </div>
+  </div>
+
   <div class="bg-sparkles" aria-hidden="true"></div>
   <div class="bg-decors" aria-hidden="true"></div>
+
   <main id="stage">
     <header class="intro">
-      <h1>Nasha's Daily Summary</h1>
+      <h1>Daily Summary</h1>
     </header>
 
     <div class="printer-wrap">
@@ -30,26 +43,99 @@
       <h2>My silly day</h2>
       <hr />
       <section class="receipt-section receipt-section-events">
-        <h3>Events</h3>
-        <ul class="events">
-          <li><span class="event-icon event-work">work</span><span class="label">Work Event 1</span><span class="time">10:00&ndash;11:00</span></li>
-          <li><span class="event-icon event-personal">personal</span><span class="label">Personal Event 1</span><span class="time">14:00&ndash;15:00</span><a href="https://meet.google.com/kmv-xgof-eik">link</a></li>
-          <li><span class="event-icon event-work">work</span><span class="label">Work Event 2</span><span class="time">16:00&ndash;17:00</span></li>
-          </ul>
+        <h3>Today's Events</h3>
+        <ul class="events" id="eventsContainer">
+          <li class="loading-state">No events connected.</li>
+        </ul>
       </section>
       <hr />
       <section class="receipt-section receipt-section-todos">
-        <h3>To do list</h3>
-        <ul class="todos">
-          <li class="todo"><span class="todo-icon todo-personal">personal</span><span class="label">Personal Task 1</span></li>
-          <li class="todo"><span class="todo-icon todo-personal">personal</span><span class="label">Personal Task 2</span></li>
-          <li class="todo"><span class="todo-icon todo-personal">personal</span><span class="label">Personal Task 3</span></li>
-          <li class="todo"><span class="todo-icon todo-work">work</span><span class="label">Work Task 1</span></li>
-          </ul>
+        <h3>Class Tasks & To dos</h3>
+        <ul class="todos" id="todosContainer">
+          <li class="loading-state">Click ⚙ to connect a feed!</li>
+        </ul>
       </section>
     </article>
   </main>
 
+  <!-- Interactive Connections / Onboarding Panel -->
+  <div id="settingsPanel" class="settings-overlay hidden">
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>❀ Calendar Connections</h2>
+        <p class="subtitle">Select and configure your calendar integrations below.</p>
+      </div>
+
+      <div class="connection-items">
+        <!-- Google Calendar -->
+        <div class="connection-item" id="googleItem">
+          <div class="item-main">
+            <div class="item-title">
+              <span class="service-dot google"></span>
+              <h3>Google Calendar</h3>
+              <span id="googleStatus" class="status-tag disconnected">Disconnected</span>
+            </div>
+            <button id="googleActionBtn" class="action-btn">Connect</button>
+          </div>
+          <div class="credentials-form hidden" id="googleForm">
+            <p class="helper-text">This will open your browser to securely authorize calendar access.</p>
+            <button id="googleLoginBtn" class="form-btn">Sign in with Google</button>
+          </div>
+        </div>
+
+        <!-- Outlook Calendar -->
+        <div class="connection-item" id="outlookItem">
+          <div class="item-main">
+            <div class="item-title">
+              <span class="service-dot outlook"></span>
+              <h3>Outlook / Office 365</h3>
+              <span id="outlookStatus" class="status-tag disconnected">Disconnected</span>
+            </div>
+            <button id="outlookActionBtn" class="action-btn">Connect</button>
+          </div>
+          <div class="credentials-form hidden" id="outlookForm">
+            <p class="helper-text">This will open your browser to securely authorize Outlook access.</p>
+            <button id="outlookLoginBtn" class="form-btn">Sign in with Outlook</button>
+          </div>
+        </div>
+
+        <!-- iCal Calendar Connections -->
+        <div class="connection-item" id="canvasItem">
+          <div class="item-main">
+            <div class="item-title">
+              <span class="service-dot canvas"></span>
+              <h3>iCal Links</h3>
+              <span id="canvasStatus" class="status-tag disconnected">0 Connected</span>
+            </div>
+            <button id="canvasActionBtn" class="action-btn">Configure</button>
+          </div>
+          <div class="credentials-form hidden" id="canvasForm">
+            <p class="helper-text">Add your private (.ics) iCal Links (e.g. Canvas Calendar Feed):</p>
+            <div id="icalLinksContainer" style="display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px 0; max-height: 120px; overflow-y: auto;">
+              <!-- Dynamic items with a delete button injected here -->
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="canvasUrlInput" placeholder="Paste iCal Link (https://...)" style="flex: 1; margin: 0; padding: 6px;" />
+              <button id="canvasSaveBtn" class="form-btn" style="width: auto; padding: 0 14px; margin: 0; background: #C76EAB;">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <div class="startup-preference">
+          <label class="switch-label">
+            <input type="checkbox" id="startupCheckbox" />
+            <span class="slider"></span>
+            <span class="slider-text">Run Automatically on Windows Boot</span>
+          </label>
+        </div>
+        <button id="closeSettingsBtn" class="save-close-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js" defer></script>
 </body>
+
 </html>

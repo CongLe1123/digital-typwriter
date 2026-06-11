@@ -1,0 +1,26 @@
+{
+  "name": "digital-typewriter",
+  "version": "1.0.0",
+  "description": "Digital Typewriter Windows Desktop Overlay",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-packager . DigitalTypewriter --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@azure/msal-node": "^2.6.4",
+    "@supabase/supabase-js": "^2.106.2",
+    "auto-launch": "^5.0.5",
+    "dotenv": "^17.4.2",
+    "googleapis": "^134.0.0",
+    "node-ical": "^0.18.0"
+  },
+  "devDependencies": {
+    "electron": "^29.1.0",
+    "electron-packager": "^17.1.2"
+  }
+}
